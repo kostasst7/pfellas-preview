@@ -4167,16 +4167,8 @@ const PRODUCTS = [
     "subcat": "stabdziu-diskai",
     "brand": "Performance Fellas",
     "make": "BMW",
-    "model": "Įvairūs modeliai",
-    "years": [
-      2016,
-      2017,
-      2018,
-      2019,
-      2020,
-      2021,
-      2022
-    ],
+    "model": "3 (E90/E91/E92)",
+    "years": [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013],
     "version": "Standartinė / Sport",
     "facelift": "Preface / Facelift",
     "price": 1150.0,
@@ -4194,16 +4186,8 @@ const PRODUCTS = [
     "subcat": "stabdziu-diskai",
     "brand": "Performance Fellas",
     "make": "BMW",
-    "model": "Įvairūs modeliai",
-    "years": [
-      2016,
-      2017,
-      2018,
-      2019,
-      2020,
-      2021,
-      2022
-    ],
+    "model": "3 (E90/E91/E92)",
+    "years": [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013],
     "version": "Standartinė / Sport",
     "facelift": "Preface / Facelift",
     "price": 1150.0,
@@ -6868,7 +6852,7 @@ function renderCatalog() {
                 <input type="checkbox" ${f.sale ? 'checked' : ''} onchange="setFilter('sale', this.checked)">
                 <span>Tik su akcija</span>
               </label>
-              <button type="button" class="pf-btn pf-btn--outline pf-btn--sm" onclick="openCatalog({ cat: '${f.cat}', subcat: '${f.subcat}' })">Išvalyti filtrus</button>
+              <button type="button" class="pf-btn pf-btn--outline pf-btn--sm" onclick="clearVehicle(); openCatalog({ cat: '${f.cat}', subcat: '${f.subcat}' }, { clearCar: true })">Išvalyti filtrus</button>
             </div>
           </div>
 
@@ -6955,7 +6939,7 @@ function renderCatalog() {
             <div style="background:#fff;border:1px solid var(--pf-border);border-radius:var(--pf-radius-lg);padding:36px;text-align:center;">
               <h2 style="margin:0 0 8px;">${f.wishlist ? 'Mėgstamų prekių sąrašas kol kas tuščias' : 'Pagal šiuos filtrus demo prekių nerasta'}</h2>
               <p style="color:var(--pf-muted);margin:0 0 16px;">${f.wishlist ? 'Paspauskite širdelės ikoną ant bet kurios prekės kortelės, kad ją išsaugotumėte.' : 'Pabandykite išvalyti dalį filtrų arba išbandykite BMW X5 (G05) / BMW 5 (G30/G31) / Audi A6.'}</p>
-              <button type="button" class="pf-btn" onclick="openCatalog({})">Rodyti visas prekes</button>
+              <button type="button" class="pf-btn" onclick="clearVehicle(); openCatalog({}, { clearCar: true })">Rodyti visas prekes</button>
             </div>
           `}
         </div>
@@ -7628,8 +7612,25 @@ function addPdpToCart(openDrawerNow) {
 
 function goView(v) { state.view = v; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
-function openCatalog(newFilters) {
-  state.filters = Object.assign({}, DEFAULT_FILTERS, newFilters);
+function openCatalog(newFilters, opts = {}) {
+  const f = newFilters || {};
+  const shouldKeepCar = !opts.clearCar
+    && !('make' in f)
+    && !f.q
+    && !f.sku
+    && !f.wishlistOnly;
+  const activeCar = shouldKeepCar
+    ? (state.filters.make
+        ? { make: state.filters.make, model: state.filters.model, year: state.filters.year }
+        : state.savedGarage)
+    : null;
+
+  state.filters = Object.assign(
+    {},
+    DEFAULT_FILTERS,
+    activeCar ? { make: activeCar.make, model: activeCar.model || '', year: activeCar.year || '' } : {},
+    f
+  );
   if (state.filters.make) {
     saveGarage(state.filters.make, state.filters.model, state.filters.year);
   }
